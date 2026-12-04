@@ -1,14 +1,51 @@
 {
   "name": "Meteo Car",
   "short_name": "Meteo Car",
-  "description": "Dashboard meteo personale con radar, previsioni e qualità dell'aria.",
+  "description": "Previsioni, radar pioggia, qualità dell'aria e allerte.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#0b1423",
-  "theme_color": "#101d32",
+  "background_color": "#0b1524",
+  "theme_color": "#0b1524",
+  "lang": "it",
   "icons": [
-    {"src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Radar pioggia",
+      "short_name": "Radar",
+      "description": "Apri il radar delle precipitazioni",
+      "url": "/?view=radar"
+    },
+    {
+      "name": "Qualità dell'aria",
+      "short_name": "Aria",
+      "description": "Controlla AQI e inquinanti",
+      "url": "/?view=air"
+    },
+    {
+      "name": "La mia posizione",
+      "short_name": "Posizione",
+      "description": "Meteo per la posizione attuale",
+      "url": "/?geolocate=1"
+    }
   ]
 }
