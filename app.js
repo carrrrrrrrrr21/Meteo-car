@@ -1,3 +1,18 @@
+"use strict";
+
+/* Mostra eventuali errori JavaScript invece di lasciare l’app bloccata */
+window.addEventListener("error", event => {
+  const status = document.getElementById("status");
+
+  if (status) {
+    status.classList.remove("hidden");
+    status.textContent =
+      "Errore dell’app: " + (event.message || "errore sconosciuto");
+  }
+
+  console.error(event.error || event.message);
+});
+
 const state = {
   unit: "celsius",
   place: null,
@@ -214,17 +229,20 @@ function getBrutalWeatherJoke({
 
 /* Utility */
 function formatTemp(value) {
-  if (value === null || value === undefined) return "—";
-
-  if (state.unit === "fahrenheit") {
-    return `${Math.round(value * 9 / 5 + 32)}°F`;
+  if (value === null || value === undefined || Number.isNaN(Number(value))) {
+    return "—";
   }
 
-  return `${Math.round(value)}°C`;
+  if (state.unit === "fahrenheit") {
+    return `${Math.round(Number(value) * 9 / 5 + 32)}°F`;
+  }
+
+  return `${Math.round(Number(value))}°C`;
 }
 
 function formatTime(value) {
   if (!value) return "—";
+
   return new Date(value).toLocaleTimeString("it-IT", {
     hour: "2-digit",
     minute: "2-digit"
@@ -238,30 +256,58 @@ function isNightNow() {
 
 function getAqiInfo(aqi) {
   if (!aqi) {
-    return { label: "—", text: "In attesa dei dati…", color: "var(--muted)" };
+    return {
+      label: "—",
+      text: "In attesa dei dati…",
+      color: "var(--muted)"
+    };
   }
 
   if (aqi <= 20) {
-    return { label: "Buona", text: "Aria pulita: respira tranquillo. 🌿", color: "#7ee0c1" };
+    return {
+      label: "Buona",
+      text: "Aria pulita: respira tranquillo. 🌿",
+      color: "#7ee0c1"
+    };
   }
 
   if (aqi <= 40) {
-    return { label: "Discreta", text: "Qualità dell’aria accettabile. 🙂", color: "#a8e063" };
+    return {
+      label: "Discreta",
+      text: "Qualità dell’aria accettabile. 🙂",
+      color: "#a8e063"
+    };
   }
 
   if (aqi <= 60) {
-    return { label: "Media", text: "Aria mediocre: se sei sensibile, fai attenzione. 😐", color: "#ffd166" };
+    return {
+      label: "Media",
+      text: "Aria mediocre: se sei sensibile, fai attenzione. 😐",
+      color: "#ffd166"
+    };
   }
 
   if (aqi <= 80) {
-    return { label: "Scarsa", text: "Aria poco salubre: limita le attività intense all’aperto. 😷", color: "#ff9f43" };
+    return {
+      label: "Scarsa",
+      text: "Aria poco salubre: limita le attività intense all’aperto. 😷",
+      color: "#ff9f43"
+    };
   }
 
   if (aqi <= 100) {
-    return { label: "Molto scarsa", text: "Aria scadente: meglio evitare sforzi all’aperto. 😬", color: "#ff7a7a" };
+    return {
+      label: "Molto scarsa",
+      text: "Aria scadente: meglio evitare sforzi all’aperto. 😬",
+      color: "#ff7a7a"
+    };
   }
 
-  return { label: "Estremamente scarsa", text: "Aria molto inquinata: resta al chiuso se possibile. ☢️", color: "#c0392b" };
+  return {
+    label: "Estremamente scarsa",
+    text: "Aria molto inquinata: resta al chiuso se possibile. ☢️",
+    color: "#c0392b"
+  };
 }
 
 /* Widget */
@@ -287,15 +333,43 @@ function updateWidget({
 
   const joke = brutal || normal;
 
-  elements.widgetPlace.textContent = place;
-  elements.widgetTemp.textContent = formatTemp(temperature).replace("°C", "").replace("°F", "");
-  elements.widgetCondition.textContent = condition;
-  elements.widgetIcon.textContent = joke.emoji;
-  elements.widgetJoke.textContent = joke.joke;
-  elements.widgetRain.textContent = rain;
-  elements.widgetWind.querySelector("b").textContent = `${Math.round(wind)} km/h`;
-  elements.widgetFeels.querySelector("b").textContent = feels;
-  elements.widgetAqi.querySelector("b").textContent = aqi;
+  if (elements.widgetPlace) {
+    elements.widgetPlace.textContent = place;
+  }
+
+  if (elements.widgetTemp) {
+    elements.widgetTemp.textContent =
+      formatTemp(temperature).replace("°C", "").replace("°F", "");
+  }
+
+  if (elements.widgetCondition) {
+    elements.widgetCondition.textContent = condition;
+  }
+
+  if (elements.widgetIcon) {
+    elements.widgetIcon.textContent = joke.emoji;
+  }
+
+  if (elements.widgetJoke) {
+    elements.widgetJoke.textContent = joke.joke;
+  }
+
+  if (elements.widgetRain) {
+    elements.widgetRain.textContent = rain;
+  }
+
+  if (elements.widgetWind?.querySelector("b")) {
+    elements.widgetWind.querySelector("b").textContent =
+      `${Math.round(Number(wind) || 0)} km/h`;
+  }
+
+  if (elements.widgetFeels?.querySelector("b")) {
+    elements.widgetFeels.querySelector("b").textContent = feels;
+  }
+
+  if (elements.widgetAqi?.querySelector("b")) {
+    elements.widgetAqi.querySelector("b").textContent = aqi;
+  }
 }
 
 function updateWidgetStrip(hourly) {
@@ -326,26 +400,73 @@ function updateWidgetStrip(hourly) {
 
 /* Dashboard */
 function renderCurrent(place, weather) {
-  const current = weather.current;
+  const current = weather?.current;
+
+  if (!current) {
+    elements.status.classList.remove("hidden");
+    elements.status.textContent = "Dati meteo non disponibili.";
+    return;
+  }
+
   const code = current.weather_code;
   const description = weatherDescriptions[code] || "Condizioni non disponibili";
-  const isNight = isNightNow();
+  const isNight = current.is_day === 0 || isNightNow();
 
-  elements.dashboard.classList.remove("hidden");
-  elements.status.classList.add("hidden");
+  elements.dashboard?.classList.remove("hidden");
+  elements.status?.classList.add("hidden");
 
-  elements.placeName.textContent = place.name;
-  elements.updated.textContent = `Aggiornato alle ${formatTime(new Date())}`;
-  elements.currentIcon.textContent = weatherIcons[code] || "🌡️";
-  elements.temperature.textContent = formatTemp(current.temperature_2m).replace("°C", "").replace("°F", "");
-  elements.degree.textContent = state.unit === "fahrenheit" ? "°F" : "°C";
-  elements.condition.textContent = description;
-  elements.feels.textContent = formatTemp(current.apparent_temperature);
-  elements.humidity.textContent = `${current.relative_humidity_2m}%`;
-  elements.wind.textContent = `${Math.round(current.wind_speed_10m)} km/h`;
-  elements.pressure.textContent = `${Math.round(current.pressure_msl)} hPa`;
-  elements.sunrise.textContent = formatTime(weather.daily.sunrise[0]);
-  elements.sunset.textContent = formatTime(weather.daily.sunset[0]);
+  if (elements.placeName) {
+    elements.placeName.textContent = place.name;
+  }
+
+  if (elements.updated) {
+    elements.updated.textContent =
+      `Aggiornato alle ${formatTime(new Date())}`;
+  }
+
+  if (elements.currentIcon) {
+    elements.currentIcon.textContent = weatherIcons[code] || "🌡️";
+  }
+
+  if (elements.temperature) {
+    elements.temperature.textContent =
+      formatTemp(current.temperature_2m)
+        .replace("°C", "")
+        .replace("°F", "");
+  }
+
+  if (elements.degree) {
+    elements.degree.textContent =
+      state.unit === "fahrenheit" ? "°F" : "°C";
+  }
+
+  if (elements.condition) {
+    elements.condition.textContent = description;
+  }
+
+  if (elements.feels) {
+    elements.feels.textContent = formatTemp(current.apparent_temperature);
+  }
+
+  if (elements.humidity) {
+    elements.humidity.textContent = `${current.relative_humidity_2m}%`;
+  }
+
+  if (elements.wind) {
+    elements.wind.textContent = `${Math.round(current.wind_speed_10m)} km/h`;
+  }
+
+  if (elements.pressure) {
+    elements.pressure.textContent = `${Math.round(current.pressure_msl)} hPa`;
+  }
+
+  if (elements.sunrise) {
+    elements.sunrise.textContent = formatTime(weather.daily?.sunrise?.[0]);
+  }
+
+  if (elements.sunset) {
+    elements.sunset.textContent = formatTime(weather.daily?.sunset?.[0]);
+  }
 
   updateWidget({
     place: place.name,
@@ -367,13 +488,13 @@ function renderCurrent(place, weather) {
 function getNextRain(weather) {
   const now = Date.now();
 
-  const nextRain = weather.hourly.time
-    .map((time, index) => ({
+  const nextRain = weather?.hourly?.time
+    ?.map((time, index) => ({
       time,
       probability: weather.hourly.precipitation_probability[index]
     }))
-    .filter(item => new Date(item.time).getTime() >= now)
-    .find(item => item.probability >= 50);
+    ?.filter(item => new Date(item.time).getTime() >= now)
+    ?.find(item => item.probability >= 50);
 
   if (!nextRain) {
     return "Nessuna pioggia imminente";
@@ -388,6 +509,8 @@ function getNextRain(weather) {
 }
 
 function renderHourly(weather) {
+  if (!elements.hourly || !weather?.hourly?.time) return;
+
   const now = Date.now();
 
   const hours = weather.hourly.time
@@ -413,6 +536,8 @@ function renderHourly(weather) {
 }
 
 function renderDaily(weather) {
+  if (!elements.daily || !weather?.daily?.time) return;
+
   elements.daily.innerHTML = weather.daily.time.map((date, index) => {
     const day = new Date(date);
     const code = weather.daily.weather_code[index];
@@ -438,35 +563,53 @@ function renderAir(air) {
   const aqi = air?.current?.european_aqi;
 
   if (!aqi) {
-    elements.aqi.textContent = "—";
-    elements.aqiText.textContent = "Dati qualità dell’aria non disponibili.";
-    elements.aqiBadge.textContent = "—";
+    if (elements.aqi) elements.aqi.textContent = "—";
+    if (elements.aqiText) {
+      elements.aqiText.textContent = "Dati qualità dell’aria non disponibili.";
+    }
+    if (elements.aqiBadge) elements.aqiBadge.textContent = "—";
     return;
   }
 
   const info = getAqiInfo(Math.round(aqi));
 
-  elements.aqi.textContent = Math.round(aqi);
-  elements.aqiText.textContent = info.text;
-  elements.aqiBadge.textContent = info.label;
-  elements.aqiBadge.style.color = info.color;
-  elements.aqiBadge.style.borderColor = info.color;
+  if (elements.aqi) {
+    elements.aqi.textContent = Math.round(aqi);
+  }
 
-  elements.pm25.textContent = air.current.pm2_5
-    ? Math.round(air.current.pm2_5)
-    : "—";
+  if (elements.aqiText) {
+    elements.aqiText.textContent = info.text;
+  }
 
-  elements.pm10.textContent = air.current.pm10
-    ? Math.round(air.current.pm10)
-    : "—";
+  if (elements.aqiBadge) {
+    elements.aqiBadge.textContent = info.label;
+    elements.aqiBadge.style.color = info.color;
+    elements.aqiBadge.style.borderColor = info.color;
+  }
 
-  elements.no2.textContent = air.current.nitrogen_dioxide
-    ? Math.round(air.current.nitrogen_dioxide)
-    : "—";
+  if (elements.pm25) {
+    elements.pm25.textContent = air.current.pm2_5
+      ? Math.round(air.current.pm2_5)
+      : "—";
+  }
 
-  elements.o3.textContent = air.current.ozone
-    ? Math.round(air.current.ozone)
-    : "—";
+  if (elements.pm10) {
+    elements.pm10.textContent = air.current.pm10
+      ? Math.round(air.current.pm10)
+      : "—";
+  }
+
+  if (elements.no2) {
+    elements.no2.textContent = air.current.nitrogen_dioxide
+      ? Math.round(air.current.nitrogen_dioxide)
+      : "—";
+  }
+
+  if (elements.o3) {
+    elements.o3.textContent = air.current.ozone
+      ? Math.round(air.current.ozone)
+      : "—";
+  }
 }
 
 /* Mappa Windy */
@@ -477,20 +620,25 @@ const windyLayers = {
 };
 
 function updateMap(layer = "radar") {
+  if (!elements.windyMap || !state.place) return;
+
   const { latitude, longitude } = state.place;
 
   elements.windyMap.src =
-    `https://embed.windy.com/embed2.html?lat=${latitude}&lon=${longitude}` +
-    `&zoom=7&level=surface&overlay=${windyLayers[layer]}&menu=&message=true` +
-    `&marker=&calendar=now&pressure=&type=map&location=coordinates&detail=` +
-    `&metricWind=km%2Fh&metricTemp=%C2%B0C&radarRange=-1`;
+    "https://embed.windy.com/embed2.html" +
+    `?lat=${latitude}&lon=${longitude}&zoom=7&level=surface` +
+    `&overlay=${windyLayers[layer]}&menu=&message=true&marker=` +
+    "&calendar=now&pressure=&type=map&location=coordinates&detail=" +
+    "&metricWind=km%2Fh&metricTemp=%C2%B0C&radarRange=-1";
 
-  elements.mapCaption.textContent =
-    layer === "radar"
-      ? "Radar delle precipitazioni fornito da Windy.com."
-      : layer === "wind"
-        ? "Mappa del vento fornita da Windy.com."
-        : "Mappa della temperatura fornita da Windy.com.";
+  if (elements.mapCaption) {
+    elements.mapCaption.textContent =
+      layer === "radar"
+        ? "Radar delle precipitazioni fornito da Windy.com."
+        : layer === "wind"
+          ? "Mappa del vento fornita da Windy.com."
+          : "Mappa della temperatura fornita da Windy.com.";
+  }
 }
 
 document.querySelectorAll(".map-tabs button").forEach(button => {
@@ -504,147 +652,69 @@ document.querySelectorAll(".map-tabs button").forEach(button => {
   });
 });
 
-/* Caricamento dati */
+/* Ricerca città */
 async function geocodeCity(city) {
-  const response = await fetch(
-    `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=it&format=json`
-  );
+  if (!city) {
+    throw new Error("Inserisci una città da cercare.");
+  }
+
+  const url =
+    "https://geocoding-api.open-meteo.com/v1/search" +
+    `?name=${encodeURIComponent(city)}` +
+    "&count=1&language=it&format=json";
+
+  let response;
+
+  try {
+    response = await fetch(url);
+  } catch {
+    throw new Error("Connessione al servizio di ricerca non riuscita.");
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      `Servizio di ricerca non disponibile (${response.status}).`
+    );
+  }
 
   const data = await response.json();
 
   if (!data.results?.length) {
-    throw new Error("Località non trovata");
+    throw new Error(`Nessuna località trovata per “${city}”.`);
   }
 
   return data.results[0];
 }
 
+/* Caricamento meteo */
 async function loadWeather(place) {
-  elements.status.classList.remove("hidden");
-  elements.dashboard.classList.add("hidden");
-  elements.status.textContent = "Caricamento delle condizioni meteo…";
+  if (!place?.latitude || !place?.longitude) {
+    if (elements.status) {
+      elements.status.classList.remove("hidden");
+      elements.status.textContent = "Posizione non valida.";
+    }
+    return;
+  }
+
+  if (elements.status) {
+    elements.status.classList.remove("hidden");
+    elements.status.textContent = "Caricamento delle condizioni meteo…";
+  }
+
+  elements.dashboard?.classList.add("hidden");
 
   try {
     state.place = place;
 
     const weatherUrl =
-      `https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}` +
-      `&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m,pressure_msl` +
-      `&hourly=temperature_2m,weather_code,precipitation_probability` +
-      `&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset` +
-      `&timezone=auto&forecast_days=7`;
+      "https://api.open-meteo.com/v1/forecast" +
+      `?latitude=${place.latitude}&longitude=${place.longitude}` +
+      "&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m,pressure_msl" +
+      "&hourly=temperature_2m,weather_code,precipitation_probability" +
+      "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset" +
+      "&timezone=auto&forecast_days=7";
 
     const airUrl =
-      `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${place.latitude}&longitude=${place.longitude}` +
-      `&current=european_aqi,pm2_5,pm10,nitrogen_dioxide,ozone&timezone=auto`;
-
-    const [weatherResponse, airResponse] = await Promise.all([
-      fetch(weatherUrl),
-      fetch(airUrl)
-    ]);
-
-    if (!weatherResponse.ok) {
-      throw new Error("Impossibile ottenere le previsioni meteo");
-    }
-
-    state.weather = await weatherResponse.json();
-
-    if (airResponse.ok) {
-      state.air = await airResponse.json();
-    }
-
-    renderCurrent(place, state.weather);
-    renderHourly(state.weather);
-    renderDaily(state.weather);
-    renderAir(state.air);
-    updateMap("radar");
-  } catch (error) {
-    elements.status.textContent = error.message || "Errore durante il caricamento.";
-  }
-}
-
-/* Ricerca e geolocalizzazione */
-elements.searchForm.addEventListener("submit", async event => {
-  event.preventDefault();
-
-  const city = elements.cityInput.value.trim();
-
-  if (!city) return;
-
-  try {
-    const place = await geocodeCity(city);
-    await loadWeather(place);
-  } catch (error) {
-    elements.status.classList.remove("hidden");
-    elements.dashboard.classList.add("hidden");
-    elements.status.textContent = error.message;
-  }
-});
-
-elements.locBtn.addEventListener("click", () => {
-  if (!navigator.geolocation) {
-    elements.status.textContent = "La geolocalizzazione non è disponibile su questo dispositivo.";
-    return;
-  }
-
-  elements.status.classList.remove("hidden");
-  elements.status.textContent = "Individuazione della posizione…";
-
-  navigator.geolocation.getCurrentPosition(
-    async position => {
-      const place = {
-        name: "La mia posizione",
-        latitude: position.coords.latitude,
-        longitude: position.coords.longitude
-      };
-
-      await loadWeather(place);
-    },
-    () => {
-      elements.status.textContent = "Non è stato possibile ottenere la posizione.";
-    }
-  );
-});
-
-/* Unità di misura */
-elements.unitBtn.addEventListener("click", () => {
-  state.unit = state.unit === "celsius" ? "fahrenheit" : "celsius";
-  elements.unitBtn.textContent = state.unit === "celsius" ? "°C" : "°F";
-
-  if (state.weather && state.place) {
-    renderCurrent(state.place, state.weather);
-    renderHourly(state.weather);
-    renderDaily(state.weather);
-  }
-});
-
-/* Installazione PWA */
-let installPrompt = null;
-
-window.addEventListener("beforeinstallprompt", event => {
-  event.preventDefault();
-  installPrompt = event;
-  elements.installBtn.classList.remove("hidden");
-});
-
-elements.installBtn.addEventListener("click", async () => {
-  if (!installPrompt) return;
-
-  installPrompt.prompt();
-  const choice = await installPrompt.userChoice;
-
-  if (choice.outcome === "accepted") {
-    elements.installBtn.classList.add("hidden");
-  }
-
-  installPrompt = null;
-});
-
-/* Avvio */
-elements.year.textContent = new Date().getFullYear();
-
-(async function init() {
-  const params = new URLSearchParams(location.search);
-
-  try {
-   
+      "https://air-quality-api.open-meteo.com/v1/air-quality" +
+      `?latitude=${place.latitude}&longitude=${place.longitude}` +
+      "&current=european_aqi,pm2_5,pm10,nitrogen_dioxide,ozone&t
