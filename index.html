@@ -9,14 +9,69 @@
 
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="/style.css">
 </head>
 
 <body>
   <div class="app">
+    <section id="widgetMode" class="widget-mode">
+      <div class="widget-card" id="widgetCard">
+        <div class="widget-aurora" aria-hidden="true"></div>
+
+        <div class="widget-top">
+          <div>
+            <div class="widget-place" id="widgetPlace">Saluzzo</div>
+            <div class="widget-condition" id="widgetCondition">Caricamento…</div>
+          </div>
+
+          <div class="widget-icon" id="widgetIcon">🌤️</div>
+        </div>
+
+        <div class="widget-joke" id="widgetJoke">
+          Sto controllando il cielo… 🔭
+        </div>
+
+        <div class="widget-middle">
+          <div class="widget-temp">
+            <span id="widgetTemp">—</span><sup>°</sup>
+          </div>
+
+          <div class="widget-rain">
+            <span class="widget-label">Pioggia</span>
+            <b id="widgetRain">—</b>
+          </div>
+        </div>
+
+        <div class="widget-strip" id="widgetStrip"></div>
+
+        <div class="widget-bottom">
+          <div class="widget-chip" id="widgetAqi">
+            <span>AQI</span>
+            <b>—</b>
+          </div>
+
+          <div class="widget-chip" id="widgetWind">
+            <span>Vento</span>
+            <b>—</b>
+          </div>
+
+          <div class="widget-chip" id="widgetFeels">
+            <span>Percepita</span>
+            <b>—</b>
+          </div>
+        </div>
+
+        <button id="openDashboard" type="button">
+          Apri il centro meteo <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </section>
+
     <header class="topbar">
       <a class="brand" href="#" aria-label="Meteo Car home">
         <span class="brand-mark">MC</span>
