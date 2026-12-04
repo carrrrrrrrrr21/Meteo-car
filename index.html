@@ -4,291 +4,530 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0b1524">
-  <meta name="description" content="Meteo Car: previsioni, radar pioggia, qualità dell'aria e allerte.">
   <title>Meteo Car</title>
-
-  <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="icon" href="/icon.svg" type="image/svg+xml">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Open+Sans+Condensed:wght@300;400;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="/style.css">
+  <style>
+    :root {
+      --bg: #0b1524;
+      --panel: rgba(255,255,255,.07);
+      --border: rgba(255,255,255,.13);
+      --text: #f4f8ff;
+      --muted: rgba(244,248,255,.64);
+      --accent: #58c4ff;
+      --accent-2: #7ee0c1;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: "Inter", system-ui, sans-serif;
+      background:
+        radial-gradient(900px 500px at 85% -10%, rgba(88,196,255,.22), transparent 60%),
+        radial-gradient(700px 450px at 10% 10%, rgba(126,224,193,.12), transparent 60%),
+        var(--bg);
+    }
+
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    .widget-mode {
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+    }
+
+    .widget-card {
+      width: min(380px, 100%);
+      padding: 24px 22px 20px;
+      border-radius: 34px;
+      border: 1px solid rgba(255,255,255,.16);
+      background:
+        radial-gradient(130% 110% at 85% -10%, rgba(88,196,255,.28), transparent 60%),
+        rgba(8,16,28,.84);
+      box-shadow: 0 30px 80px rgba(0,0,0,.45);
+      backdrop-filter: blur(24px);
+    }
+
+    .widget-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .widget-place {
+      font-family: "Open Sans Condensed", sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .widget-condition {
+      margin-top: 3px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .widget-icon {
+      font-size: 40px;
+    }
+
+    .widget-joke {
+      margin: 16px 0;
+      padding: 12px 14px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.07);
+      font-size: 13.5px;
+      color: rgba(255,255,255,.82);
+    }
+
+    .widget-middle {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 16px;
+    }
+
+    .widget-temp {
+      font-family: "Open Sans Condensed", sans-serif;
+      font-size: 66px;
+      font-weight: 700;
+      line-height: .9;
+      letter-spacing: -3px;
+    }
+
+    .widget-temp sup {
+      font-size: 20px;
+      color: var(--muted);
+    }
+
+    .widget-rain {
+      text-align: right;
+      font-size: 13px;
+    }
+
+    .widget-label {
+      display: block;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .widget-bottom {
+      display: flex;
+      gap: 8px;
+    }
+
+    .widget-chip {
+      flex: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 11px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      font-size: 11px;
+    }
+
+    .widget-chip span {
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    .widget-chip b {
+      font-size: 13px;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .search {
+      display: flex;
+      gap: 8px;
+      margin: 24px 0 12px;
+      padding: 7px 7px 7px 16px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: rgba(6,13,23,.55);
+    }
+
+    .search input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      outline: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 15px;
+    }
+
+    .search button {
+      height: 42px;
+      padding: 0 18px;
+      border: 0;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #062033;
+      font-weight: 800;
+    }
+
+    .location-link {
+      width: 100%;
+      padding: 11px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--panel);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .status {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--panel);
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .result {
+      margin-top: 16px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      background: var(--panel);
+      text-align: center;
+    }
+
+    .result .temp {
+      font-family: "Open Sans Condensed", sans-serif;
+      font-size: 66px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .hidden { display: none !important; }
+  </style>
 </head>
 
 <body>
   <div class="app">
-    <section id="widgetMode" class="widget-mode">
-      <div class="widget-card" id="widgetCard">
-        <div class="widget-aurora" aria-hidden="true"></div>
-
+    <section class="widget-mode">
+      <div class="widget-card">
         <div class="widget-top">
           <div>
-            <div class="widget-place" id="widgetPlace">Saluzzo</div>
-            <div class="widget-condition" id="widgetCondition">Caricamento…</div>
+            <div class="widget-place" id="place">Saluzzo</div>
+            <div class="widget-condition" id="condition">Caricamento…</div>
           </div>
 
-          <div class="widget-icon" id="widgetIcon">🌤️</div>
+          <div class="widget-icon" id="icon">🌤️</div>
         </div>
 
-        <div class="widget-joke" id="widgetJoke">
+        <div class="widget-joke" id="joke">
           Sto controllando il cielo… 🔭
         </div>
 
         <div class="widget-middle">
           <div class="widget-temp">
-            <span id="widgetTemp">—</span><sup>°</sup>
+            <span id="temp">—</span><sup>°</sup>
           </div>
 
           <div class="widget-rain">
             <span class="widget-label">Pioggia</span>
-            <b id="widgetRain">—</b>
+            <b id="rain">—</b>
           </div>
         </div>
-
-        <div class="widget-strip" id="widgetStrip"></div>
 
         <div class="widget-bottom">
-          <div class="widget-chip" id="widgetAqi">
+          <div class="widget-chip">
             <span>AQI</span>
-            <b>—</b>
+            <b id="aqi">—</b>
           </div>
 
-          <div class="widget-chip" id="widgetWind">
+          <div class="widget-chip">
             <span>Vento</span>
-            <b>—</b>
+            <b id="wind">—</b>
           </div>
 
-          <div class="widget-chip" id="widgetFeels">
+          <div class="widget-chip">
             <span>Percepita</span>
-            <b>—</b>
+            <b id="feels">—</b>
           </div>
         </div>
-
-        <button id="openDashboard" type="button">
-          Apri il centro meteo <span aria-hidden="true">→</span>
-        </button>
       </div>
     </section>
 
-    <header class="topbar">
-      <a class="brand" href="#" aria-label="Meteo Car home">
-        <span class="brand-mark">MC</span>
-        <span>METEO <b>CAR</b></span>
-      </a>
+    <form id="searchForm" class="search">
+      <input id="cityInput" type="search" placeholder="Cerca una città…" value="Saluzzo" required>
+      <button type="submit">Cerca</button>
+    </form>
 
-      <div class="top-actions">
-        <button id="unitBtn" class="icon-btn" type="button" title="Cambia unità">°C</button>
-        <button id="installBtn" class="install-btn hidden" type="button">＋ Installa</button>
-      </div>
-    </header>
+    <button id="locBtn" class="location-link" type="button">
+      ◎ Usa la mia posizione
+    </button>
 
-    <section class="hero">
-      <div class="hero-glow" aria-hidden="true"></div>
-
-      <div class="hero-copy">
-        <div class="eyebrow">
-          <span class="live-dot"></span> Centro meteo personale
-        </div>
-
-        <h1>
-          Il meteo,<br>
-          <em>sotto controllo.</em>
-        </h1>
-
-        <p>
-          Previsioni dettagliate, radar interattivi e qualità dell’aria
-          in una dashboard chiara e veloce.
-        </p>
-      </div>
-
-      <form id="searchForm" class="search">
-        <span aria-hidden="true">⌕</span>
-        <label class="sr-only" for="cityInput">Cerca località</label>
-        <input
-          id="cityInput"
-          type="search"
-          placeholder="Cerca città o località…"
-          value="Saluzzo"
-          autocomplete="off"
-          required
-        >
-        <button type="submit">Cerca</button>
-      </form>
-
-      <button id="locBtn" class="location-link" type="button">
-        ◎ Usa la mia posizione
-      </button>
-    </section>
-
-    <div id="status" class="status" role="status">
+    <div id="status" class="status">
       Caricamento delle condizioni meteo…
     </div>
 
-    <div id="alerts" class="alerts hidden"></div>
-
-    <main id="dashboard" class="dashboard hidden">
-      <section class="current panel">
-        <div class="current-top">
-          <div>
-            <div class="eyebrow">Condizioni attuali</div>
-            <h2 id="placeName">—</h2>
-            <p id="updated" class="muted small">—</p>
-          </div>
-
-          <div id="currentIcon" class="big-icon">🌤️</div>
-        </div>
-
-        <div class="current-main">
-          <div class="current-primary">
-            <div class="temp">
-              <span id="temperature">—</span>
-              <sup id="degree">°C</sup>
-            </div>
-            <div id="condition" class="condition">—</div>
-          </div>
-
-          <div class="current-stats">
-            <div>
-              <span>Percepita</span>
-              <b id="feels">—</b>
-            </div>
-            <div>
-              <span>Umidità</span>
-              <b id="humidity">—</b>
-            </div>
-            <div>
-              <span>Vento</span>
-              <b id="wind">—</b>
-            </div>
-            <div>
-              <span>Pressione</span>
-              <b id="pressure">—</b>
-            </div>
-          </div>
-        </div>
-
-        <div class="sunline">
-          <span>☀ Alba <b id="sunrise">—</b></span>
-          <span>◐ Tramonto <b id="sunset">—</b></span>
-        </div>
-      </section>
-
-      <section class="panel hourly-panel">
-        <div class="section-head">
-          <div>
-            <div class="eyebrow">Evoluzione</div>
-            <h2>Previsioni orarie</h2>
-          </div>
-          <span class="section-note">Prossime 24 ore</span>
-        </div>
-
-        <div id="hourly" class="hourly"></div>
-      </section>
-
-      <section class="panel forecast-panel">
-        <div class="section-head">
-          <div>
-            <div class="eyebrow">Pianifica la settimana</div>
-            <h2>Previsioni a 7 giorni</h2>
-          </div>
-        </div>
-
-        <div id="daily" class="daily"></div>
-      </section>
-
-      <section class="panel air-panel">
-        <div class="section-head">
-          <div>
-            <div class="eyebrow">Ambiente</div>
-            <h2>Qualità dell’aria</h2>
-          </div>
-          <span id="aqiBadge" class="aqi-badge">—</span>
-        </div>
-
-        <div class="air-grid">
-          <div class="aqi-main">
-            <strong id="aqi">—</strong>
-            <span>Indice europeo AQI</span>
-            <p id="aqiText">In attesa dei dati…</p>
-          </div>
-
-          <div class="pollutants">
-            <div>
-              <span>PM2.5</span>
-              <b id="pm25">—</b>
-              <small>µg/m³</small>
-            </div>
-            <div>
-              <span>PM10</span>
-              <b id="pm10">—</b>
-              <small>µg/m³</small>
-            </div>
-            <div>
-              <span>NO₂</span>
-              <b id="no2">—</b>
-              <small>µg/m³</small>
-            </div>
-            <div>
-              <span>O₃</span>
-              <b id="o3">—</b>
-              <small>µg/m³</small>
-            </div>
-          </div>
-        </div>
-
-        <p class="disclaimer">
-          Stime modellistiche: non sostituiscono le misurazioni ufficiali delle centraline ARPA.
-        </p>
-      </section>
-
-      <section class="panel map-panel">
-        <div class="section-head map-heading">
-          <div>
-            <div class="eyebrow">Mappe meteo</div>
-            <h2>Radar e condizioni</h2>
-          </div>
-
-          <div class="map-tabs">
-            <button class="active" data-map="radar">Radar pioggia</button>
-            <button data-map="wind">Vento</button>
-            <button data-map="temp">Temperatura</button>
-          </div>
-        </div>
-
-        <div class="map-wrap windy-wrap">
-          <iframe
-            id="windyMap"
-            title="Mappa meteo interattiva Windy"
-            loading="lazy"
-            allowfullscreen
-          ></iframe>
-
-          <div id="mapMessage" class="map-message">
-            Mappa interattiva fornita da Windy
-          </div>
-        </div>
-
-        <p id="mapCaption" class="disclaimer">
-          Mappa e layer meteorologici forniti da Windy.com.
-          Seleziona Vento, Pioggia o Temperatura per cambiare visualizzazione.
-        </p>
-      </section>
-    </main>
-
-    <footer>
-      <span class="brand-mark mini">MC</span>
-      METEO CAR
-      <span>·</span>
-      Previsioni Open-Meteo
-      <span>·</span>
-      Mappe Windy.com
-      <span>·</span>
-      <span id="year"></span>
-    </footer>
+    <section id="result" class="result hidden">
+      <div id="resultPlace">—</div>
+      <div class="temp" id="resultTemp">—</div>
+      <div id="resultCondition">—</div>
+    </section>
   </div>
 
-  <script src="/app.js"></script>
+  <script>
+    "use strict";
+
+    const $ = id => document.getElementById(id);
+
+    const weatherIcons = {
+      0: "☀️", 1: "🌤️", 2: "⛅", 3: "☁️",
+      45: "🌫️", 48: "🌫️",
+      51: "🌦️", 53: "🌦️", 55: "🌦️",
+      61: "🌧️", 63: "🌧️", 65: "🌧️",
+      71: "🌨️", 73: "🌨️", 75: "🌨️",
+      80: "🌦️", 81: "🌧️", 82: "🌧️",
+      95: "⛈️", 96: "⛈️", 99: "⛈️"
+    };
+
+    const descriptions = {
+      0: "Sereno", 1: "Poco nuvoloso", 2: "Parzialmente nuvoloso", 3: "Nuvoloso",
+      45: "Nebbia", 48: "Nebbia",
+      51: "Pioviggine", 53: "Pioviggine", 55: "Pioviggine intensa",
+      61: "Pioggia leggera", 63: "Pioggia", 65: "Pioggia forte",
+      71: "Neve leggera", 73: "Neve", 75: "Neve forte",
+      80: "Rovesci", 81: "Rovesci", 82: "Rovesci forti",
+      95: "Temporali", 96: "Temporali", 99: "Temporali"
+    };
+
+    const funny = {
+      0: { emoji: "😎☀️", joke: "Cielo pulito: il sole ha deciso di fare overtime." },
+      1: { emoji: "🙂🌤️", joke: "Poco nuvoloso: il sole fa il timido, ma c’è." },
+      2: { emoji: "🤨⛅", joke: "Nuvole in modalità “forse esco, forse no”." },
+      3: { emoji: "😴☁️", joke: "Cielo grigio: le nuvole hanno preso il giorno libero." },
+      45: { emoji: "👻🌫️", joke: "Nebbia: modalità film horror, ma senza mostri." },
+      51: { emoji: "🤏💧", joke: "Pioviggine: pioggia in versione economy." },
+      61: { emoji: "☔🙂", joke: "Pioggia leggera: perfetta per un caffè e zero ambition." },
+      63: { emoji: "🌧️😤", joke: "Pioggia vera: l’ombrello oggi non è un’opinione." },
+      65: { emoji: "🌊😱", joke: "Pioggia forte: fuori ci si va solo se necessario." },
+      71: { emoji: "❄️🙂", joke: "Neve leggera: scenografia natalizia, senza impegno." },
+      73: { emoji: "⛄🥶", joke: "Neve: costruisci un pupazzo, poi torna al caldo." },
+      80: { emoji: "🌦️🤷", joke: "Rovesci: il cielo sta facendo i capricci." },
+      95: { emoji: "⛈️⚡", joke: "Temporale: Zeus ha perso le chiavi di casa." }
+    };
+
+    function setError(message) {
+      $("status").textContent = message;
+      console.error(message);
+    }
+
+    function getJoke(code, temperature, wind) {
+      const raining = [51,53,55,61,63,65,80,81,82,95,96,99].includes(Number(code));
+      const snowing = [71,73,75].includes(Number(code));
+      const windy = Number(wind) >= 20;
+      const cold = Number(temperature) < 10;
+
+      if ((raining || snowing) && windy) {
+        return {
+          emoji: "🌧️💨😤",
+          joke: "Tempo di merda, car: pioggia e vento. Restacene a casa."
+        };
+      }
+
+      if (cold && windy) {
+        return {
+          emoji: "🥶💨👀",
+          joke: "Vento di merda, car: occhi che fa freddo."
+        };
+      }
+
+      if (raining && windy) {
+        return {
+          emoji: "☔💨🙄",
+          joke: "Pioggia e vento: l’ombrello oggi sta litigando con te."
+        };
+      }
+
+      if (cold) {
+        return {
+          emoji: "🥶🧣",
+          joke: "Fa freddo: vestiti come se uscissi in missione artica."
+        };
+      }
+
+      if (windy) {
+        return {
+          emoji: "💨😤",
+          joke: "Vento forte: tieni salda la pettinatura, se ce l’hai ancora."
+        };
+      }
+
+      return funny[Number(code)] || {
+        emoji: "🤔🌤️",
+        joke: "Meteo in modalità mistero: meglio avere un ombrello con sé."
+      };
+    }
+
+    async function geocode(city) {
+      const url =
+        "https://geocoding-api.open-meteo.com/v1/search" +
+        `?name=${encodeURIComponent(city)}&count=1&language=it&format=json`;
+
+      const response = await fetch(url);
+
+      if (!response.ok) {
+        throw new Error("Servizio di ricerca non disponibile.");
+      }
+
+      const data = await response.json();
+
+      if (!data.results?.length) {
+        throw new Error("Nessuna località trovata.");
+      }
+
+      return data.results[0];
+    }
+
+    async function loadWeather(place) {
+      $("status").textContent = "Caricamento di " + place.name + "…";
+      $("result").classList.add("hidden");
+
+      try {
+        const weatherUrl =
+          "https://api.open-meteo.com/v1/forecast" +
+          `?latitude=${place.latitude}&longitude=${place.longitude}` +
+          "&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m,pressure_msl" +
+          "&hourly=temperature_2m,weather_code,precipitation_probability" +
+          "&timezone=auto";
+
+        const airUrl =
+          "https://air-quality-api.open-meteo.com/v1/air-quality" +
+          `?latitude=${place.latitude}&longitude=${place.longitude}` +
+          "&current=european_aqi&timezone=auto";
+
+        const [weatherResponse, airResponse] = await Promise.all([
+          fetch(weatherUrl),
+          fetch(airUrl).catch(() => null)
+        ]);
+
+        if (!weatherResponse.ok) {
+          throw new Error("Impossibile ottenere il meteo.");
+        }
+
+        const weather = await weatherResponse.json();
+        const current = weather.current;
+        const code = current.weather_code;
+        const joke = getJoke(code, current.temperature_2m, current.wind_speed_10m);
+
+        let nextRain = "Nessuna pioggia imminente";
+        const now = Date.now();
+
+        const rain = weather.hourly.time
+          .map((time, index) => ({
+            time,
+            probability: weather.hourly.precipitation_probability[index]
+          }))
+          .filter(item => new Date(item.time).getTime() >= now)
+          .find(item => item.probability >= 50);
+
+        if (rain) {
+          const minutes = Math.round((new Date(rain.time) - now) / 60000);
+          nextRain = `Tra ${minutes} min · ${rain.probability}%`;
+        }
+
+        $("place").textContent = place.name;
+        $("condition").textContent = descriptions[code] || "Meteo";
+        $("icon").textContent = joke.emoji;
+        $("joke").textContent = joke.joke;
+        $("temp").textContent = Math.round(current.temperature_2m);
+        $("rain").textContent = nextRain;
+        $("wind").textContent = Math.round(current.wind_speed_10m) + " km/h";
+        $("feels").textContent = Math.round(current.apparent_temperature) + "°";
+        $("aqi").textContent = "—";
+
+        if (airResponse?.ok) {
+          const air = await airResponse.json();
+
+          if (air.current?.european_aqi !== undefined) {
+            $("aqi").textContent = Math.round(air.current.european_aqi);
+          }
+        }
+
+        $("status").textContent = "Meteo aggiornato.";
+
+        $("resultPlace").textContent = place.name;
+        $("resultTemp").textContent = Math.round(current.temperature_2m) + "°C";
+        $("resultCondition").textContent = descriptions[code] || "Meteo";
+        $("result").classList.remove("hidden");
+      } catch (error) {
+        setError(error.message || "Errore durante il caricamento.");
+      }
+    }
+
+    $("searchForm").addEventListener("submit", async event => {
+      event.preventDefault();
+
+      const city = $("cityInput").value.trim();
+
+      if (!city) return;
+
+      $("status").textContent = "Ricerca di “" + city + "”…";
+
+      try {
+        const place = await geocode(city);
+        await loadWeather(place);
+      } catch (error) {
+        setError(error.message);
+      }
+    });
+
+    $("locBtn").addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        setError("Geolocalizzazione non disponibile.");
+        return;
+      }
+
+      $("status").textContent = "Individuazione della posizione…";
+
+      navigator.geolocation.getCurrentPosition(
+        position => {
+          loadWeather({
+            name: "La mia posizione",
+            latitude: position.coords.latitude,
+            longitude: position.coords.longitude
+          });
+        },
+        () => setError("Non è stato possibile ottenere la posizione.")
+      );
+    });
+
+    (async function init() {
+      try {
+        const place = await geocode("Saluzzo");
+        await loadWeather(place);
+      } catch (error) {
+        setError(error.message);
+      }
+    })();
+  </script>
 </body>
 </html>
