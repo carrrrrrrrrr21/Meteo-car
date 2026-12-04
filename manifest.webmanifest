@@ -1,0 +1,14 @@
+{
+  "name": "Meteo Car",
+  "short_name": "Meteo Car",
+  "description": "Dashboard meteo personale con radar, previsioni e qualità dell'aria.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1423",
+  "theme_color": "#101d32",
+  "icons": [
+    {"src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
+  ]
+}
