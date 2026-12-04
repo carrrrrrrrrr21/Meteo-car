@@ -25,7 +25,9 @@
       --accent-2: #7ee0c1;
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
@@ -302,12 +304,28 @@
       font-size: 13px;
     }
 
-    .hidden { display: none !important; }
+    .model-note {
+      margin-top: 8px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .hidden {
+      display: none !important;
+    }
 
     @media (max-width: 380px) {
-      .widget-temp { font-size: 56px; }
-      .widget-icon { font-size: 34px; }
-      .widget-chip { font-size: 10px; }
+      .widget-temp {
+        font-size: 56px;
+      }
+
+      .widget-icon {
+        font-size: 34px;
+      }
+
+      .widget-chip {
+        font-size: 10px;
+      }
     }
   </style>
 </head>
@@ -377,11 +395,13 @@
     </div>
 
     <section class="weather-section">
-      <h2>Previsioni orarie</h2>
+      <h2>Prossime 48 ore</h2>
       <div id="hourly" class="hourly"></div>
+      <p class="model-note">Fonte: AROME France HD · Météo-France</p>
 
-      <h2>Previsioni a 7 giorni</h2>
+      <h2>Previsioni dal 3° al 7° giorno</h2>
       <div id="daily" class="daily"></div>
+      <p class="model-note">Fonte: Open-Meteo · modello globale standard</p>
 
       <h2>Qualità dell’aria</h2>
       <div class="air-card">
@@ -418,19 +438,58 @@
     };
 
     const funny = {
-      0: { emoji: "😎☀️", joke: "Cielo pulito: il sole ha deciso di fare overtime." },
-      1: { emoji: "🙂🌤️", joke: "Poco nuvoloso: il sole fa il timido, ma c’è." },
-      2: { emoji: "🤨⛅", joke: "Nuvole in modalità “forse esco, forse no”." },
-      3: { emoji: "😴☁️", joke: "Cielo grigio: le nuvole hanno preso il giorno libero." },
-      45: { emoji: "👻🌫️", joke: "Nebbia: modalità film horror, ma senza mostri." },
-      51: { emoji: "🤏💧", joke: "Pioviggine: pioggia in versione economy." },
-      61: { emoji: "☔🙂", joke: "Pioggia leggera: perfetta per un caffè e zero ambition." },
-      63: { emoji: "🌧️😤", joke: "Pioggia vera: l’ombrello oggi non è un’opinione." },
-      65: { emoji: "🌊😱", joke: "Pioggia forte: fuori ci si va solo se necessario." },
-      71: { emoji: "❄️🙂", joke: "Neve leggera: scenografia natalizia, senza impegno." },
-      73: { emoji: "⛄🥶", joke: "Neve: costruisci un pupazzo, poi torna al caldo." },
-      80: { emoji: "🌦️🤷", joke: "Rovesci: il cielo sta facendo i capricci." },
-      95: { emoji: "⛈️⚡", joke: "Temporale: Zeus ha perso le chiavi di casa." }
+      0: {
+        emoji: "😎☀️",
+        joke: "Cielo pulito: il sole ha deciso di fare overtime."
+      },
+      1: {
+        emoji: "🙂🌤️",
+        joke: "Poco nuvoloso: il sole fa il timido, ma c’è."
+      },
+      2: {
+        emoji: "🤨⛅",
+        joke: "Nuvole in modalità “forse esco, forse no”."
+      },
+      3: {
+        emoji: "😴☁️",
+        joke: "Cielo grigio: le nuvole hanno preso il giorno libero."
+      },
+      45: {
+        emoji: "👻🌫️",
+        joke: "Nebbia: modalità film horror, ma senza mostri."
+      },
+      51: {
+        emoji: "🤏💧",
+        joke: "Pioviggine: pioggia in versione economy."
+      },
+      61: {
+        emoji: "☔🙂",
+        joke: "Pioggia leggera: perfetta per un caffè e zero ambition."
+      },
+      63: {
+        emoji: "🌧️😤",
+        joke: "Pioggia vera: l’ombrello oggi non è un’opinione."
+      },
+      65: {
+        emoji: "🌊😱",
+        joke: "Pioggia forte: fuori ci si va solo se necessario."
+      },
+      71: {
+        emoji: "❄️🙂",
+        joke: "Neve leggera: scenografia natalizia, senza impegno."
+      },
+      73: {
+        emoji: "⛄🥶",
+        joke: "Neve: costruisci un pupazzo, poi torna al caldo."
+      },
+      80: {
+        emoji: "🌦️🤷",
+        joke: "Rovesci: il cielo sta facendo i capricci."
+      },
+      95: {
+        emoji: "⛈️⚡",
+        joke: "Temporale: Zeus ha perso le chiavi di casa."
+      }
     };
 
     function setError(message) {
@@ -439,7 +498,9 @@
     }
 
     function getJoke(code, temperature, wind) {
-      const raining = [51,53,55,61,63,65,80,81,82,95,96,99].includes(Number(code));
+      const raining = [51,53,55,61,63,65,80,81,82,95,96,99]
+        .includes(Number(code));
+
       const snowing = [71,73,75].includes(Number(code));
       const windy = Number(wind) >= 20;
       const cold = Number(temperature) < 10;
@@ -486,7 +547,9 @@
     }
 
     function getAqiEmoji(aqi) {
-      if (aqi === null || aqi === undefined) return "🌫️";
+      if (aqi === null || aqi === undefined) {
+        return "🌫️";
+      }
 
       if (aqi <= 20) return "🌿";
       if (aqi <= 40) return "🙂";
@@ -529,7 +592,14 @@
       $("status").textContent = "Caricamento di " + place.name + "…";
 
       try {
-        const weatherUrl =
+        const aromeUrl =
+          "https://api.open-meteo.com/v1/meteofrance" +
+          `?latitude=${place.latitude}&longitude=${place.longitude}` +
+          "&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m,pressure_msl" +
+          "&hourly=temperature_2m,weather_code,precipitation_probability" +
+          "&timezone=auto";
+
+        const standardUrl =
           "https://api.open-meteo.com/v1/forecast" +
           `?latitude=${place.latitude}&longitude=${place.longitude}` +
           "&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m,pressure_msl" +
@@ -542,27 +612,42 @@
           `?latitude=${place.latitude}&longitude=${place.longitude}` +
           "&current=european_aqi&timezone=auto";
 
-        const [weatherResponse, airResponse] = await Promise.all([
-          fetch(weatherUrl),
+        const [aromeResponse, standardResponse, airResponse] = await Promise.all([
+          fetch(aromeUrl),
+          fetch(standardUrl),
           fetch(airUrl).catch(() => null)
         ]);
 
-        if (!weatherResponse.ok) {
-          throw new Error("Impossibile ottenere il meteo.");
+        if (!aromeResponse.ok) {
+          throw new Error(
+            "AROME HD non è disponibile per questa località."
+          );
         }
 
-        const weather = await weatherResponse.json();
-        const current = weather.current;
+        if (!standardResponse.ok) {
+          throw new Error(
+            "Impossibile ottenere le previsioni a lungo termine."
+          );
+        }
+
+        const arome = await aromeResponse.json();
+        const standard = await standardResponse.json();
+
+        const current = arome.current;
         const code = current.weather_code;
-        const joke = getJoke(code, current.temperature_2m, current.wind_speed_10m);
+        const joke = getJoke(
+          code,
+          current.temperature_2m,
+          current.wind_speed_10m
+        );
 
         let nextRain = "Nessuna pioggia imminente";
         const now = Date.now();
 
-        const rain = weather.hourly.time
+        const rain = arome.hourly.time
           .map((time, index) => ({
             time,
-            probability: weather.hourly.precipitation_probability[index]
+            probability: arome.hourly.precipitation_probability[index]
           }))
           .filter(item => new Date(item.time).getTime() >= now)
           .find(item => item.probability >= 50);
@@ -583,51 +668,59 @@
 
         $("status").textContent = "Meteo aggiornato.";
 
-        renderWeather(weather, airResponse);
+        renderWeather(arome, standard, airResponse);
       } catch (error) {
         setError(error.message || "Errore durante il caricamento.");
       }
     }
 
-    function renderWeather(weather, airResponse) {
+    function renderWeather(arome, standard, airResponse) {
       const now = Date.now();
+      const limit = now + 48 * 60 * 60 * 1000;
 
-      $("hourly").innerHTML = weather.hourly.time
+      const hourly = arome.hourly.time
         .map((time, index) => ({ time, index }))
-        .filter(item => new Date(item.time).getTime() >= now)
-        .slice(0, 24)
-        .map(item => {
-          const date = new Date(item.time);
-          const code = weather.hourly.weather_code[item.index];
-          const temperature = Math.round(weather.hourly.temperature_2m[item.index]);
+        .filter(item => {
+          const date = new Date(item.time).getTime();
+          return date >= now && date <= limit;
+        });
 
-          return `
-            <div class="hour">
-              <time>${String(date.getHours()).padStart(2, "0")}:00</time>
-              <span class="emoji">${weatherIcons[code] || "🌡️"}</span>
-              <b>${temperature}°</b>
-            </div>
-          `;
-        }).join("");
-
-      $("daily").innerHTML = weather.daily.time.map((date, index) => {
-        const day = new Date(date);
-        const code = weather.daily.weather_code[index];
-        const name = index === 0
-          ? "Oggi"
-          : day.toLocaleDateString("it-IT", { weekday: "long" });
+      $("hourly").innerHTML = hourly.map(item => {
+        const date = new Date(item.time);
+        const code = arome.hourly.weather_code[item.index];
+        const temperature = Math.round(
+          arome.hourly.temperature_2m[item.index]
+        );
 
         return `
-          <div class="day">
-            <span>${name}</span>
-            <span>${weatherIcons[code] || "🌡️"}</span>
-            <span>
-              ${Math.round(weather.daily.temperature_2m_min[index])}° /
-              ${Math.round(weather.daily.temperature_2m_max[index])}°
-            </span>
+          <div class="hour">
+            <time>${String(date.getHours()).padStart(2, "0")}:00</time>
+            <span class="emoji">${weatherIcons[code] || "🌡️"}</span>
+            <b>${temperature}°</b>
           </div>
         `;
       }).join("");
+
+      const dailyStart = 2;
+
+      $("daily").innerHTML = standard.daily.time
+        .slice(dailyStart)
+        .map((date, index) => {
+          const realIndex = index + dailyStart;
+          const day = new Date(date);
+          const code = standard.daily.weather_code[realIndex];
+
+          return `
+            <div class="day">
+              <span>${day.toLocaleDateString("it-IT", { weekday: "long" })}</span>
+              <span>${weatherIcons[code] || "🌡️"}</span>
+              <span>
+                ${Math.round(standard.daily.temperature_2m_min[realIndex])}° /
+                ${Math.round(standard.daily.temperature_2m_max[realIndex])}°
+              </span>
+            </div>
+          `;
+        }).join("");
 
       $("fullAqi").textContent = "—";
       $("airText").textContent = "In attesa dei dati…";
@@ -667,34 +760,4 @@
       }
     });
 
-    $("locBtn").addEventListener("click", () => {
-      if (!navigator.geolocation) {
-        setError("Geolocalizzazione non disponibile.");
-        return;
-      }
-
-      $("status").textContent = "Individuazione della posizione…";
-
-      navigator.geolocation.getCurrentPosition(
-        position => {
-          loadWeather({
-            name: "La mia posizione",
-            latitude: position.coords.latitude,
-            longitude: position.coords.longitude
-          });
-        },
-        () => setError("Non è stato possibile ottenere la posizione.")
-      );
-    });
-
-    (async function init() {
-      try {
-        const place = await geocode("Saluzzo");
-        await loadWeather(place);
-      } catch (error) {
-        setError(error.message);
-      }
-    })();
-  </script>
-</body>
-</html>
+    $("locBtn"
