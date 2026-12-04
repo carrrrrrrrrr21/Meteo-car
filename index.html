@@ -4,7 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0b1524">
+  <meta name="description" content="Meteo Car: previsioni, radar pioggia, qualità dell'aria e allerte.">
   <title>Meteo Car</title>
+
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,6 +36,7 @@
         radial-gradient(900px 500px at 85% -10%, rgba(88,196,255,.22), transparent 60%),
         radial-gradient(700px 450px at 10% 10%, rgba(126,224,193,.12), transparent 60%),
         var(--bg);
+      background-attachment: fixed;
     }
 
     .app {
@@ -56,6 +61,7 @@
         rgba(8,16,28,.84);
       box-shadow: 0 30px 80px rgba(0,0,0,.45);
       backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
     }
 
     .widget-top {
@@ -197,6 +203,19 @@
       font-weight: 600;
     }
 
+    .full-button {
+      width: 100%;
+      margin-top: 16px;
+      padding: 13px;
+      border: 0;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #062033;
+      font-size: 14px;
+      font-weight: 800;
+      box-shadow: 0 14px 30px rgba(88,196,255,.25);
+    }
+
     .status {
       margin-top: 16px;
       padding: 14px 16px;
@@ -207,23 +226,112 @@
       font-size: 14px;
     }
 
-    .result {
-      margin-top: 16px;
+    .full-weather {
+      margin-top: 24px;
       padding: 20px;
       border: 1px solid var(--border);
       border-radius: 24px;
       background: var(--panel);
+    }
+
+    .full-weather h2 {
+      margin: 18px 0 10px;
+      font-family: "Open Sans Condensed", sans-serif;
+      font-size: 20px;
+    }
+
+    .full-weather h2:first-child {
+      margin-top: 0;
+    }
+
+    .hourly {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+
+    .hour {
+      flex: 0 0 66px;
+      padding: 12px 6px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.06);
       text-align: center;
     }
 
-    .result .temp {
-      font-family: "Open Sans Condensed", sans-serif;
-      font-size: 66px;
+    .hour time {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .hour .emoji {
+      display: block;
+      margin: 6px 0;
+      font-size: 22px;
+    }
+
+    .hour b {
+      font-size: 14px;
+    }
+
+    .daily {
+      display: grid;
+      gap: 8px;
+    }
+
+    .day {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.06);
+    }
+
+    .day span:first-child {
       font-weight: 700;
-      line-height: 1;
+    }
+
+    .air-card {
+      padding: 16px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.06);
+    }
+
+    .air-card span {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .air-card strong {
+      display: block;
+      margin-top: 5px;
+      font-family: "Open Sans Condensed", sans-serif;
+      font-size: 34px;
+    }
+
+    .air-card p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 13px;
     }
 
     .hidden { display: none !important; }
+
+    @media (max-width: 380px) {
+      .widget-temp { font-size: 56px; }
+      .widget-icon { font-size: 34px; }
+      .widget-chip { font-size: 10px; }
+    }
   </style>
 </head>
 
@@ -257,7 +365,7 @@
 
         <div class="widget-bottom">
           <div class="widget-chip">
-            <span>AQI</span>
+            <span>AQI <span id="aqiEmoji">🌫️</span></span>
             <b id="aqi">—</b>
           </div>
 
@@ -271,11 +379,21 @@
             <b id="feels">—</b>
           </div>
         </div>
+
+        <button id="showFull" class="full-button" type="button">
+          Mostra il meteo completo <span aria-hidden="true">→</span>
+        </button>
       </div>
     </section>
 
     <form id="searchForm" class="search">
-      <input id="cityInput" type="search" placeholder="Cerca una città…" value="Saluzzo" required>
+      <input
+        id="cityInput"
+        type="search"
+        placeholder="Cerca una città…"
+        value="Saluzzo"
+        required
+      >
       <button type="submit">Cerca</button>
     </form>
 
@@ -287,10 +405,19 @@
       Caricamento delle condizioni meteo…
     </div>
 
-    <section id="result" class="result hidden">
-      <div id="resultPlace">—</div>
-      <div class="temp" id="resultTemp">—</div>
-      <div id="resultCondition">—</div>
+    <section id="fullWeather" class="full-weather hidden">
+      <h2>Previsioni orarie</h2>
+      <div id="hourly" class="hourly"></div>
+
+      <h2>Previsioni a 7 giorni</h2>
+      <div id="daily" class="daily"></div>
+
+      <h2>Qualità dell’aria</h2>
+      <div class="air-card">
+        <span>AQI europeo</span>
+        <strong id="fullAqi">—</strong>
+        <p id="airText">In attesa dei dati…</p>
+      </div>
     </section>
   </div>
 
@@ -387,6 +514,26 @@
       };
     }
 
+    function getAqiEmoji(aqi) {
+      if (aqi === null || aqi === undefined) return "🌫️";
+
+      if (aqi <= 20) return "🌿";
+      if (aqi <= 40) return "🙂";
+      if (aqi <= 60) return "😐";
+      if (aqi <= 80) return "😷";
+      if (aqi <= 100) return "😬";
+      return "☢️";
+    }
+
+    function getAirText(aqi) {
+      if (aqi <= 20) return "Aria pulita: respira tranquillo. 🌿";
+      if (aqi <= 40) return "Qualità dell’aria accettabile. 🙂";
+      if (aqi <= 60) return "Aria mediocre: fai attenzione se sei sensibile. 😐";
+      if (aqi <= 80) return "Aria poco salubre: limita gli sforzi all’aperto. 😷";
+      if (aqi <= 100) return "Aria scadente: meglio evitare attività intense. 😬";
+      return "Aria molto inquinata: resta al chiuso se possibile. ☢️";
+    }
+
     async function geocode(city) {
       const url =
         "https://geocoding-api.open-meteo.com/v1/search" +
@@ -409,7 +556,7 @@
 
     async function loadWeather(place) {
       $("status").textContent = "Caricamento di " + place.name + "…";
-      $("result").classList.add("hidden");
+      $("fullWeather").classList.add("hidden");
 
       try {
         const weatherUrl =
@@ -417,7 +564,8 @@
           `?latitude=${place.latitude}&longitude=${place.longitude}` +
           "&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m,pressure_msl" +
           "&hourly=temperature_2m,weather_code,precipitation_probability" +
-          "&timezone=auto";
+          "&daily=weather_code,temperature_2m_max,temperature_2m_min" +
+          "&timezone=auto&forecast_days=7";
 
         const airUrl =
           "https://air-quality-api.open-meteo.com/v1/air-quality" +
@@ -462,24 +610,73 @@
         $("rain").textContent = nextRain;
         $("wind").textContent = Math.round(current.wind_speed_10m) + " km/h";
         $("feels").textContent = Math.round(current.apparent_temperature) + "°";
-        $("aqi").textContent = "—";
-
-        if (airResponse?.ok) {
-          const air = await airResponse.json();
-
-          if (air.current?.european_aqi !== undefined) {
-            $("aqi").textContent = Math.round(air.current.european_aqi);
-          }
-        }
 
         $("status").textContent = "Meteo aggiornato.";
 
-        $("resultPlace").textContent = place.name;
-        $("resultTemp").textContent = Math.round(current.temperature_2m) + "°C";
-        $("resultCondition").textContent = descriptions[code] || "Meteo";
-        $("result").classList.remove("hidden");
+        renderFullWeather(weather, airResponse);
       } catch (error) {
         setError(error.message || "Errore durante il caricamento.");
+      }
+    }
+
+    function renderFullWeather(weather, airResponse) {
+      const now = Date.now();
+
+      $("hourly").innerHTML = weather.hourly.time
+        .map((time, index) => ({ time, index }))
+        .filter(item => new Date(item.time).getTime() >= now)
+        .slice(0, 24)
+        .map(item => {
+          const date = new Date(item.time);
+          const code = weather.hourly.weather_code[item.index];
+          const temperature = Math.round(weather.hourly.temperature_2m[item.index]);
+
+          return `
+            <div class="hour">
+              <time>${String(date.getHours()).padStart(2, "0")}:00</time>
+              <span class="emoji">${weatherIcons[code] || "🌡️"}</span>
+              <b>${temperature}°</b>
+            </div>
+          `;
+        }).join("");
+
+      $("daily").innerHTML = weather.daily.time.map((date, index) => {
+        const day = new Date(date);
+        const code = weather.daily.weather_code[index];
+        const name = index === 0
+          ? "Oggi"
+          : day.toLocaleDateString("it-IT", { weekday: "long" });
+
+        return `
+          <div class="day">
+            <span>${name}</span>
+            <span>${weatherIcons[code] || "🌡️"}</span>
+            <span>
+              ${Math.round(weather.daily.temperature_2m_min[index])}° /
+              ${Math.round(weather.daily.temperature_2m_max[index])}°
+            </span>
+          </div>
+        `;
+      }).join("");
+
+      $("fullAqi").textContent = "—";
+      $("airText").textContent = "In attesa dei dati…";
+      $("aqi").textContent = "—";
+      $("aqiEmoji").textContent = "🌫️";
+
+      if (airResponse?.ok) {
+        airResponse.json().then(air => {
+          const aqi = air.current?.european_aqi;
+
+          if (aqi !== undefined) {
+            const value = Math.round(aqi);
+
+            $("fullAqi").textContent = value;
+            $("airText").textContent = getAirText(value);
+            $("aqi").textContent = value;
+            $("aqiEmoji").textContent = getAqiEmoji(value);
+          }
+        });
       }
     }
 
@@ -520,14 +717,9 @@
       );
     });
 
-    (async function init() {
-      try {
-        const place = await geocode("Saluzzo");
-        await loadWeather(place);
-      } catch (error) {
-        setError(error.message);
-      }
-    })();
-  </script>
-</body>
-</html>
+    $("showFull").addEventListener("click", () => {
+      const full = $("fullWeather");
+      const isOpen = !full.classList.contains("hidden");
+
+      if (isOpen) {
+        ful
